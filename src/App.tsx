@@ -1,10 +1,8 @@
+import { RouterProvider } from 'react-router/dom';
+import { router } from '@/app/routes/router';
+
 function App() {
-  return (
-    <main>
-      <h1>DreamVerse</h1>
-      <p>Every dream has a story.</p>
-    </main>
-  );
+  return <RouterProvider router={router} />;
 }
 
 export default App;
