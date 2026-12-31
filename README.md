@@ -24,16 +24,18 @@ The frontend is currently under development.
 
 ## Tech Stack
 
-| Category        | Technologies      |
-| --------------- | ----------------- |
-| Frontend        | React, TypeScript |
-| Build Tool      | Vite              |
-| Routing         | React Router      |
-| Server State    | TanStack Query    |
-| HTTP Client     | Fetch API         |
-| Validation      | Yup               |
-| Code Quality    | ESLint, Prettier  |
-| Package Manager | npm               |
+| Category        | Technologies                       |
+| --------------- | ---------------------------------- |
+| Frontend        | React, TypeScript                  |
+| Build Tool      | Vite                               |
+| Routing         | React Router                       |
+| Server State    | TanStack Query                     |
+| HTTP Client     | Fetch API                          |
+| Validation      | Yup                                |
+| Testing         | Vitest, React Testing Library, MSW |
+| Infrastructure  | GitHub Actions                     |
+| Code Quality    | ESLint, Prettier                   |
+| Package Manager | npm                                |
 
 ## Getting Started
 
@@ -103,6 +105,10 @@ Backend documentation:
 
 ```text
 src/
+├── __tests__/
+│   ├── mocks/
+│   ├── app.test.tsx
+│   └── setup.ts
 ├── app/
 │   ├── layouts/
 │   ├── providers/
@@ -125,28 +131,46 @@ configuration, shared services and business features.
 
 The `@/` import alias resolves modules from the `src/` directory.
 
+Tests are organized alongside their respective modules, with shared
+test configuration and mocks located in `src/__tests__/`.
+
 ## Available Scripts
 
-| Command                | Description                  |
-| ---------------------- | ---------------------------- |
-| `npm run dev`          | Start the development server |
-| `npm run build`        | Build the application        |
-| `npm run preview`      | Preview the production build |
-| `npm run lint`         | Check code quality           |
-| `npm run lint:fix`     | Fix lint issues              |
-| `npm run format`       | Format project files         |
-| `npm run format:check` | Check code formatting        |
-| `npm run typecheck`    | Check TypeScript types       |
+| Command                 | Description                  |
+| ----------------------- | ---------------------------- |
+| `npm run dev`           | Start the development server |
+| `npm run build`         | Build the application        |
+| `npm run preview`       | Preview the production build |
+| `npm run lint`          | Check code quality           |
+| `npm run lint:fix`      | Fix lint issues              |
+| `npm run format`        | Format project files         |
+| `npm run format:check`  | Check code formatting        |
+| `npm run typecheck`     | Check TypeScript types       |
+| `npm run test`          | Run automated tests          |
+| `npm run test:watch`    | Run tests in watch mode      |
+| `npm run test:coverage` | Run tests with coverage      |
 
 ## Quality Assurance
 
-The project uses ESLint, Prettier and TypeScript to ensure code quality,
-consistent formatting and type safety.
+Continuous integration validates formatting, linting, TypeScript types,
+automated tests, test coverage and application builds.
 
-Automated testing and continuous integration will be configured during
-the upcoming development stages.
+The minimum global test coverage threshold is 80% for statements,
+branches, functions and lines.
 
-The planned minimum global test coverage threshold is 80%.
+Tests use Vitest, React Testing Library and jsdom to validate
+application behavior.
+
+Mock Service Worker (MSW) intercepts HTTP requests, allowing tests
+to run independently of the backend and external AI providers.
+
+Run the complete test suite with coverage:
+
+```bash
+npm run test:coverage
+```
+
+Coverage reports are generated in the `coverage/` directory.
 
 ## Related Repositories
 
