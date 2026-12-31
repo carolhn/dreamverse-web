@@ -28,7 +28,11 @@ The frontend is currently under development.
 | --------------- | ----------------- |
 | Frontend        | React, TypeScript |
 | Build Tool      | Vite              |
-| Code Quality    | ESLint            |
+| Routing         | React Router      |
+| Server State    | TanStack Query    |
+| HTTP Client     | Fetch API         |
+| Validation      | Yup               |
+| Code Quality    | ESLint, Prettier  |
 | Package Manager | npm               |
 
 ## Getting Started
@@ -37,6 +41,7 @@ The frontend is currently under development.
 
 - Node.js 24.23.0
 - npm 11 or higher
+- Running DreamVerse API instance for backend integration
 
 ### Installation
 
@@ -48,6 +53,8 @@ cd dreamverse-web
 npm ci
 ```
 
+Create a `.env` file based on `.env.example`.
+
 Start the development server:
 
 ```bash
@@ -56,28 +63,85 @@ npm run dev
 
 The application will be available at http://localhost:5173.
 
+## Environment Configuration
+
+| Variable            | Description     | Default Example       |
+| ------------------- | --------------- | --------------------- |
+| `VITE_API_BASE_URL` | Backend API URL | http://localhost:3333 |
+
+Environment variables are validated with Yup.
+
+Frontend environment variables are publicly accessible in the browser.
+Never store private credentials, API keys or database passwords in
+frontend environment files.
+
+## Backend Integration
+
+The frontend communicates with the DreamVerse REST API through a shared
+HTTP client built with the native Fetch API.
+
+The API client supports:
+
+- JSON and binary responses.
+- Multipart form data.
+- Bearer access tokens.
+- Centralized error handling.
+- Request cancellation.
+
+TanStack Query manages server state, caching, asynchronous operations
+and retry policies.
+
+For local development, ensure the backend is running at
+http://localhost:3333 and allows requests from http://localhost:5173.
+
+Backend documentation:
+
+- Swagger UI: http://localhost:3333/docs/
+- OpenAPI specification: http://localhost:3333/openapi.json
+
 ## Project Structure
 
 ```text
 src/
+├── app/
+│   ├── layouts/
+│   ├── providers/
+│   └── routes/
+├── config/
+├── features/
+│   ├── auth/
+│   ├── dream-box/
+│   ├── home/
+│   └── settings/
+├── services/
 ├── App.tsx
 ├── index.css
-└── main.tsx
+├── main.tsx
+└── vite-env.d.ts
 ```
+
+The project follows a feature-based architecture, separating application
+configuration, shared services and business features.
+
+The `@/` import alias resolves modules from the `src/` directory.
 
 ## Available Scripts
 
-| Command           | Description                  |
-| ----------------- | ---------------------------- |
-| `npm run dev`     | Start the development server |
-| `npm run build`   | Build the application        |
-| `npm run lint`    | Check code quality           |
-| `npm run preview` | Preview the production build |
+| Command                | Description                  |
+| ---------------------- | ---------------------------- |
+| `npm run dev`          | Start the development server |
+| `npm run build`        | Build the application        |
+| `npm run preview`      | Preview the production build |
+| `npm run lint`         | Check code quality           |
+| `npm run lint:fix`     | Fix lint issues              |
+| `npm run format`       | Format project files         |
+| `npm run format:check` | Check code formatting        |
+| `npm run typecheck`    | Check TypeScript types       |
 
 ## Quality Assurance
 
-The project currently uses ESLint and TypeScript to ensure code quality
-and type safety.
+The project uses ESLint, Prettier and TypeScript to ensure code quality,
+consistent formatting and type safety.
 
 Automated testing and continuous integration will be configured during
 the upcoming development stages.
