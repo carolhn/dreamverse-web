@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import App from '@/App';
+import { AppProviders } from '@/app/providers/app-providers';
 import { router } from '@/app/routes/router';
 
 describe('App', () => {
@@ -10,7 +11,11 @@ describe('App', () => {
       replace: true,
     });
 
-    return render(<App />);
+    return render(
+      <AppProviders>
+        <App />
+      </AppProviders>,
+    );
   }
 
   describe('Application initialization', () => {

@@ -7,6 +7,26 @@
       name="description"
       content="DreamVerse is an AI-powered dream interpretation and journaling platform."
     />
+
+    <script>
+      (() => {
+        let theme;
+
+        try {
+          theme = localStorage.getItem('dreamverse-theme');
+        } catch {
+          // Storage may be unavailable.
+        }
+
+        const isDark =
+          theme === 'dark' ||
+          (theme !== 'light' &&
+            window.matchMedia?.('(prefers-color-scheme: dark)').matches === true);
+
+        document.documentElement.classList.toggle('dark', isDark);
+      })();
+    </script>
+
     <title>DreamVerse</title>
   </head>
 
