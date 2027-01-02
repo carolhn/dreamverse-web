@@ -2,26 +2,29 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { AuthLayout } from '../auth-layout';
+import { AuthLayout } from '@/app/layouts/auth-layout';
+import { ThemeProvider } from '@/app/providers/theme-provider';
 
 describe('AuthLayout', () => {
   function renderLayout(path = '/login') {
     return render(
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route path="/" element={<h1>Home page</h1>} />
+      <ThemeProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route path="/" element={<h1>Home page</h1>} />
 
-          <Route element={<AuthLayout />}>
-            <Route path="/login" element={<h1>Sign in</h1>} />
+            <Route element={<AuthLayout />}>
+              <Route path="/login" element={<h1>Sign in</h1>} />
 
-            <Route path="/register" element={<h1>Create your account</h1>} />
+              <Route path="/register" element={<h1>Create your account</h1>} />
 
-            <Route path="/forgot-password" element={<h1>Forgot your password?</h1>} />
+              <Route path="/forgot-password" element={<h1>Forgot your password?</h1>} />
 
-            <Route path="/reset-password" element={<h1>Reset your password</h1>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
+              <Route path="/reset-password" element={<h1>Reset your password</h1>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>,
     );
   }
 
@@ -29,18 +32,21 @@ describe('AuthLayout', () => {
     it('should render the authentication header', () => {
       renderLayout();
 
-      expect(screen.getByRole('banner')).toBeInTheDocument();
-    });
+      const header = screen.getByRole('banner');
 
-    it('should render the DreamVerse brand link', () => {
-      renderLayout();
+      expect(header).toBeInTheDocument();
 
-      const brand = screen.getByRole('link', {
-        name: 'DreamVerse',
-      });
+      expect(
+        within(header).getByRole('link', {
+          name: 'DreamVerse',
+        }),
+      ).toHaveAttribute('href', '/');
 
-      expect(brand).toBeInTheDocument();
-      expect(brand).toHaveAttribute('href', '/');
+      expect(
+        within(header).getByRole('button', {
+          name: 'Change theme',
+        }),
+      ).toBeInTheDocument();
     });
 
     it('should render the main content container', () => {
@@ -52,7 +58,35 @@ describe('AuthLayout', () => {
     it('should not render the application navigation', () => {
       renderLayout();
 
-      expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('navigation', {
+          hidden: true,
+        }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Visual components', () => {
+    it('should render the decorative aurora background', () => {
+      const { container } = renderLayout();
+
+      const aurora = container.querySelector('.aurora-glow');
+
+      expect(aurora).toBeInTheDocument();
+
+      expect(aurora?.closest('[aria-hidden="true"]')).toBeInTheDocument();
+    });
+
+    it('should render the decorative dream sphere', () => {
+      renderLayout();
+
+      const main = screen.getByRole('main');
+
+      const sphere = main.querySelector('.dream-sphere-core');
+
+      expect(sphere).toBeInTheDocument();
+
+      expect(sphere?.closest('[aria-hidden="true"]')).toBeInTheDocument();
     });
   });
 
@@ -79,7 +113,11 @@ describe('AuthLayout', () => {
 
       const main = screen.getByRole('main');
 
-      expect(within(main).getByRole('heading', { name: heading })).toBeInTheDocument();
+      expect(
+        within(main).getByRole('heading', {
+          name: heading,
+        }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -89,9 +127,17 @@ describe('AuthLayout', () => {
 
       renderLayout();
 
-      await user.click(screen.getByRole('link', { name: 'DreamVerse' }));
+      await user.click(
+        screen.getByRole('link', {
+          name: 'DreamVerse',
+        }),
+      );
 
-      expect(screen.getByRole('heading', { name: 'Home page' })).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', {
+          name: 'Home page',
+        }),
+      ).toBeInTheDocument();
     });
   });
 });

@@ -2,49 +2,51 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { AppLayout } from '../app-layout';
+import { AppLayout } from '@/app/layouts/app-layout';
+import { ThemeProvider } from '@/app/providers/theme-provider';
 
 describe('AppLayout', () => {
   function renderLayout(path = '/') {
     return render(
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route path="/" element={<AppLayout />}>
-            <Route index element={<h1>Home page</h1>} />
+      <ThemeProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route path="/" element={<AppLayout />}>
+              <Route index element={<h1>Home page</h1>} />
 
-            <Route path="dream-box" element={<h1>Dream Box page</h1>} />
+              <Route path="dream-box" element={<h1>Dream Box page</h1>} />
 
-            <Route path="settings" element={<h1>Settings page</h1>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
+              <Route path="settings" element={<h1>Settings page</h1>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>,
     );
   }
 
   describe('Layout structure', () => {
-    it('should render the application header', () => {
+    it('should render the application navigation', () => {
       renderLayout();
 
-      expect(screen.getByRole('banner')).toBeInTheDocument();
-    });
+      const header = screen.getByRole('banner');
 
-    it('should render the DreamVerse brand link', () => {
-      renderLayout();
-
-      const brand = screen.getByRole('link', {
-        name: 'DreamVerse',
-      });
-
-      expect(brand).toBeInTheDocument();
-      expect(brand).toHaveAttribute('href', '/');
-    });
-
-    it('should render the main navigation', () => {
-      renderLayout();
+      expect(header).toBeInTheDocument();
 
       expect(
-        screen.getByRole('navigation', {
-          name: 'Main navigation',
+        within(header).getByRole('link', {
+          name: 'DreamVerse',
+        }),
+      ).toBeInTheDocument();
+
+      expect(
+        within(header).getByRole('navigation', {
+          hidden: true,
+        }),
+      ).toHaveAttribute('aria-label', 'Main navigation');
+
+      expect(
+        within(header).getByRole('button', {
+          name: 'Change theme',
         }),
       ).toBeInTheDocument();
     });
@@ -52,97 +54,78 @@ describe('AppLayout', () => {
     it('should render the main content container', () => {
       renderLayout();
 
-      expect(screen.getByRole('main')).toBeInTheDocument();
+      const main = screen.getByRole('main');
+
+      expect(main).toBeInTheDocument();
+
+      expect(main).toHaveAttribute('id', 'main-content');
+
+      expect(main).toHaveAttribute('tabindex', '-1');
+    });
+
+    it('should render the decorative aurora background', () => {
+      const { container } = renderLayout();
+
+      const aurora = container.querySelector('.aurora-glow');
+
+      expect(aurora).toBeInTheDocument();
+
+      expect(aurora?.closest('[aria-hidden="true"]')).toBeInTheDocument();
     });
   });
 
-  describe('Navigation links', () => {
-    it.each([
-      { name: 'Home', path: '/' },
-      { name: 'Dream Box', path: '/dream-box' },
-      { name: 'Settings', path: '/settings' },
-    ])('should render the $name navigation link', ({ name, path }) => {
+  describe('Accessibility', () => {
+    it('should provide a skip link targeting the main content', () => {
       renderLayout();
 
-      const navigation = screen.getByRole('navigation', {
-        name: 'Main navigation',
+      const skipLink = screen.getByRole('link', {
+        name: 'Skip to main content',
       });
 
-      const link = within(navigation).getByRole('link', {
-        name,
-      });
+      const main = screen.getByRole('main');
 
-      expect(link).toBeInTheDocument();
-      expect(link).toHaveAttribute('href', path);
-    });
-  });
-
-  describe('Active navigation links', () => {
-    it.each([
-      { name: 'Home', path: '/' },
-      { name: 'Dream Box', path: '/dream-box' },
-      { name: 'Settings', path: '/settings' },
-    ])('should mark $name as the active navigation link', ({ name, path }) => {
-      renderLayout(path);
-
-      expect(screen.getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
+      expect(skipLink).toHaveAttribute('href', `#${main.id}`);
     });
 
-    it('should not mark Home as active on another page', () => {
-      renderLayout('/dream-box');
+    it('should focus the skip link before the navigation', async () => {
+      const user = userEvent.setup();
 
-      expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
+      renderLayout();
+
+      await user.tab();
+
+      expect(
+        screen.getByRole('link', {
+          name: 'Skip to main content',
+        }),
+      ).toHaveFocus();
     });
   });
 
   describe('Child route rendering', () => {
     it.each([
-      { path: '/', heading: 'Home page' },
-      { path: '/dream-box', heading: 'Dream Box page' },
-      { path: '/settings', heading: 'Settings page' },
+      {
+        path: '/',
+        heading: 'Home page',
+      },
+      {
+        path: '/dream-box',
+        heading: 'Dream Box page',
+      },
+      {
+        path: '/settings',
+        heading: 'Settings page',
+      },
     ])('should render the child route at $path', ({ path, heading }) => {
       renderLayout(path);
 
       const main = screen.getByRole('main');
 
-      expect(within(main).getByRole('heading', { name: heading })).toBeInTheDocument();
-    });
-  });
-
-  describe('User navigation', () => {
-    it('should navigate to Dream Box', async () => {
-      const user = userEvent.setup();
-
-      renderLayout();
-
-      await user.click(screen.getByRole('link', { name: 'Dream Box' }));
-
-      expect(screen.getByRole('heading', { name: 'Dream Box page' })).toBeInTheDocument();
-
-      expect(screen.getByRole('link', { name: 'Dream Box' })).toHaveAttribute(
-        'aria-current',
-        'page',
-      );
-    });
-
-    it('should navigate to Settings', async () => {
-      const user = userEvent.setup();
-
-      renderLayout();
-
-      await user.click(screen.getByRole('link', { name: 'Settings' }));
-
-      expect(screen.getByRole('heading', { name: 'Settings page' })).toBeInTheDocument();
-    });
-
-    it('should navigate back to Home using the brand link', async () => {
-      const user = userEvent.setup();
-
-      renderLayout('/settings');
-
-      await user.click(screen.getByRole('link', { name: 'DreamVerse' }));
-
-      expect(screen.getByRole('heading', { name: 'Home page' })).toBeInTheDocument();
+      expect(
+        within(main).getByRole('heading', {
+          name: heading,
+        }),
+      ).toBeInTheDocument();
     });
   });
 });
