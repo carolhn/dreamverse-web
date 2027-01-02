@@ -8,6 +8,9 @@ image generation and personal dream journaling.
 
 The frontend is currently under development.
 
+The application foundation, routing, design system, theme configuration,
+responsive layouts and automated testing infrastructure have been implemented.
+
 ## Planned Features
 
 - Email authentication and Google OAuth.
@@ -36,6 +39,22 @@ The frontend is currently under development.
 | Infrastructure  | GitHub Actions                     |
 | Code Quality    | ESLint, Prettier                   |
 | Package Manager | npm                                |
+
+## Design System
+
+DreamVerse uses a custom design system built with Tailwind CSS and
+shadcn/ui, following a modern, immersive visual identity.
+
+The design system includes:
+
+- Centralized design tokens for colors, typography, borders and shadows.
+- Light, dark and system themes with persistent preferences.
+- Dream Loop SVG branding.
+- Aurora backgrounds and animated visual elements.
+- Responsive navigation and shared application layouts.
+- Reusable and accessible UI components.
+- Keyboard navigation and reduced motion support.
+- Unit tests for shared components and layouts.
 
 ## Getting Started
 
